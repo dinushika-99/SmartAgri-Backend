@@ -1746,4 +1746,70 @@ export async function changePassword(req, res) {
   }
 }
 
+// Logout User - Invalidate token on frontend
+export async function logoutUser(req, res) {
+  try {
+    // Backend doesn't store tokens, so logout is handled on frontend
+    // This endpoint just confirms the logout request was processed
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully. Please clear your token."
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Logout failed",
+      error: error.message
+    });
+  }
+}
+
+// Verify Token - Check if stored token is still valid
+export async function verifyToken(req, res) {
+  try {
+    // If this endpoint is reached, the authenticateUser middleware already validated the token
+    // This returns the current user info to confirm token validity
+    const userId = req.user.id;
+    const role = req.user.role;
+
+    let user = null;
+
+    // Fetch user based on role
+    if (['farmer', 'buyer', 'driver'].includes(role)) {
+      user = await User.findById(userId).select("-password");
+    } else if (['agriOfficer', 'admin'].includes(role)) {
+      user = await Officer.findById(userId).select("-password");
+    }
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    // Return user info and token validity
+    return res.status(200).json({
+      success: true,
+      message: "Token is valid",
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        emailVerified: user.emailVerified || true
+      }
+    });
+
+  } catch (error) {
+    console.error("Token verification error:", error);
+    return res.status(401).json({
+      success: false,
+      message: "Token verification failed",
+      error: error.message
+    });
+  }
+}
+
 

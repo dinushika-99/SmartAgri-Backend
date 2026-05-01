@@ -1,5 +1,5 @@
 import express from 'express'
-import { CreateUser, LoginUser, blockUser, forgotPassword, getAvailableDrivers, getPendingFarmers, getUser, getFarmers,  getDrivers, resetPassword, unblockUser, updateFarmerStatus, updateUserProfile, getBlockedUsers, getApprovedFarmersForBuyers, getAvailableDriversForBuyers, changePassword, hasNonDeliveredOrders, deactivateAccount, verifyEmail } from '../controllers/userController.js'
+import { CreateUser, LoginUser, blockUser, forgotPassword, getAvailableDrivers, getPendingFarmers, getUser, getFarmers,  getDrivers, resetPassword, unblockUser, updateFarmerStatus, updateUserProfile, getBlockedUsers, getApprovedFarmersForBuyers, getAvailableDriversForBuyers, changePassword, hasNonDeliveredOrders, deactivateAccount, verifyEmail, logoutUser, verifyToken } from '../controllers/userController.js'
 import { authenticateUser, adminOnly, agriOfficerOnly, buyerOnly } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
 
@@ -16,6 +16,8 @@ const userImageUpload = upload.fields([
 
 UserRouter.post("/", userImageUpload, CreateUser);
 UserRouter.post("/login",LoginUser);
+UserRouter.post('/logout', authenticateUser, logoutUser);
+UserRouter.get('/verify-token', authenticateUser, verifyToken);
 UserRouter.post('/deactivate-account', authenticateUser, deactivateAccount);
 UserRouter.get("/farmers", authenticateUser, getFarmers); // Get all farmers
 UserRouter.get("/drivers", authenticateUser, getDrivers); // Get all drivers
