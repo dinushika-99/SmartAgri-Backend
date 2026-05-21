@@ -3,7 +3,11 @@
   "builds": [
     {
       "src": "api/index.js",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "maxLambdaSize": "50mb",
+        "nodeVersion": "18.x"
+      }
     }
   ],
   "routes": [
@@ -12,12 +16,18 @@
       "dest": "api/index.js"
     }
   ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
   "env": {
     "MONGO_DB_URI": "@mongo_db_uri",
     "JWT_SECRET": "@jwt_secret",
     "AZURE_STORAGE_CONNECTION_STRING": "@azure_storage_connection_string",
     "EMAIL_USER": "@email_user",
     "EMAIL_PASSWORD": "@email_password",
-    "ALLOWED_ORIGINS": "@allowed_origins"
+    "ALLOWED_ORIGINS": "@allowed_origins",
+    "NODE_ENV": "production"
   }
 }
