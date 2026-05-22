@@ -1,0 +1,46 @@
+service: smartagri-backend
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  memorySize: 512
+  timeout: 30
+  environment:
+    MONGO_DB_URI: ${env:MONGO_DB_URI}
+    JWT_SECRET: ${env:JWT_SECRET}
+    AZURE_STORAGE_CONNECTION_STRING: ${env:AZURE_STORAGE_CONNECTION_STRING}
+    EMAIL_USER: ${env:EMAIL_USER}
+    EMAIL_PASSWORD: ${env:EMAIL_PASSWORD}
+    ALLOWED_ORIGINS: ${env:ALLOWED_ORIGINS}
+    NODE_ENV: production
+
+functions:
+  api:
+    handler: dist/index.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+      - httpApi:
+          path: /
+          method: ANY
+
+package:
+  patterns:
+    - '!node_modules/**'
+    - 'dist/**'
+
+plugins:
+  - serverless-esbuild
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    platform: node
+    target: node18
+    external:
+      - '@aws-sdk/*'

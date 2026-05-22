@@ -1,0 +1,109 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SmartAgri Backend API on AWS Lambda
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: nodejs18.x
+    Environment:
+      Variables:
+        MONGO_DB_URI: !Ref MongoDBUri
+        JWT_SECRET: !Ref JWTSecret
+        AZURE_STORAGE_CONNECTION_STRING: !Ref AzureStorageConnectionString
+        EMAIL_USER: !Ref EmailUser
+        EMAIL_PASSWORD: !Ref EmailPassword
+        ALLOWED_ORIGINS: !Ref AllowedOrigins
+        NODE_ENV: production
+
+Parameters:
+  MongoDBUri:
+    Type: String
+    Description: MongoDB connection string
+    NoEcho: true
+  JWTSecret:
+    Type: String
+    Description: JWT secret key
+    NoEcho: true
+  AzureStorageConnectionString:
+    Type: String
+    Description: Azure Storage connection string
+    NoEcho: true
+  EmailUser:
+    Type: String
+    Description: Email sender address
+  EmailPassword:
+    Type: String
+    Description: Email app password
+    NoEcho: true
+  AllowedOrigins:
+    Type: String
+    Default: 'http://localhost:3000,https://yourdomain.com'
+    Description: CORS allowed origins
+
+Resources:
+  SmartAgriApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Name: smartagri-backend-api
+      Description: SmartAgri Backend API
+      TracingEnabled: true
+      Cors:
+        AllowMethods: "'GET, POST, PUT, DELETE, PATCH, OPTIONS'"
+        AllowHeaders: "'Content-Type, Authorization, X-Amz-Date, X-Api-Key, X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
+        MaxAge: "'86400'"
+
+  SmartAgriAPI:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: smartagri-backend-api
+      CodeUri: dist/
+      Handler: index.handler
+      Runtime: nodejs18.x
+      MemorySize: 512
+      Timeout: 30
+      Events:
+        ProxyResource:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SmartAgriApiGateway
+            Path: /{proxy+}
+            Method: ANY
+        RootResource:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SmartAgriApiGateway
+            Path: /
+            Method: ANY
+        OptionsProxyResource:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SmartAgriApiGateway
+            Path: /{proxy+}
+            Method: OPTIONS
+        OptionsRoot:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SmartAgriApiGateway
+            Path: /
+            Method: OPTIONS
+      Environment:
+        Variables:
+          MONGO_DB_URI: !Ref MongoDBUri
+          JWT_SECRET: !Ref JWTSecret
+          AZURE_STORAGE_CONNECTION_STRING: !Ref AzureStorageConnectionString
+          EMAIL_USER: !Ref EmailUser
+          EMAIL_PASSWORD: !Ref EmailPassword
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+          NODE_ENV: production
+
+Outputs:
+  SmartAgriAPIEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub 'https://${SmartAgriApiGateway}.execute-api.${AWS::Region}.amazonaws.com/prod/'
+  SmartAgriAPIArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt SmartAgriAPI.Arn

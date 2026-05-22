@@ -1,0 +1,13 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "smart-agri"
+resolve_s3 = true
+s3_prefix = "smart-agri"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "EmailUser=\"smartagri.notification@gmail.com\" AllowedOrigins=\"*\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-southeast-1"
